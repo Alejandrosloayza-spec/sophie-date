@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7dbe6">
+<title>Sophie, will you go on a date with me?</title>
+<style>
+:root{--pink:#e84d88;--pink-dark:#cf316d;--ink:#67384a;--muted:#997684;--card:#fffdfb}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,sans-serif}
+body{
+  min-height:100vh;display:grid;place-items:center;padding:20px;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 18% 10%,#fff 0,transparent 30%),
+    radial-gradient(circle at 80% 90%,#ffe7cf 0,transparent 28%),
+    linear-gradient(145deg,#fbe4ec,#fff7f1 54%,#f9e6ed);
+}
+.shell{width:min(100%,430px)}
+.card{
+  background:rgba(255,253,251,.95);border:1px solid rgba(120,60,85,.13);
+  box-shadow:0 20px 60px rgba(105,55,74,.17);border-radius:26px;
+  padding:30px 22px;text-align:center;backdrop-filter:blur(12px)
+}
+.screen{display:none;animation:fade .28s ease}.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;color:var(--pink)}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.05}
+h1{font-size:39px;margin:10px 0}
+h2{font-size:30px;margin:11px 0 8px}
+p{color:var(--muted);line-height:1.5;font-size:15px;margin:8px auto 20px;max-width:325px}
+.heart{font-size:44px;display:block;animation:beat 1.15s infinite}
+@keyframes beat{50%{transform:scale(1.12)}}
+button{border:0;cursor:pointer;font-weight:750;font-family:Arial,sans-serif}
+.primary{
+  width:100%;padding:15px 18px;border-radius:999px;background:var(--pink);
+  color:#fff;font-size:15px;box-shadow:0 9px 22px rgba(232,77,136,.24)
+}
+.primary:active{transform:scale(.98)}
+.secondary{background:transparent;color:var(--muted);margin-top:13px;font-size:13px}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px}
+.arrow{width:36px;height:36px;border-radius:50%;background:#fce6ee;color:var(--pink);font-size:20px}
+.month{font-weight:800;font-size:15px}
+.week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.week div{font-size:10px;font-weight:800;color:#b18a98;padding:6px 0}
+.day{aspect-ratio:1;border-radius:50%;background:transparent;color:var(--ink)}
+.day.past{opacity:.25;cursor:not-allowed}
+.day.selected{background:var(--pink);color:white}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.choice{padding:12px 7px;border-radius:13px;border:1px solid #f0d7df;background:#fff;color:var(--ink);font-size:12px}
+.choice.selected,.activity.selected{border-color:var(--pink);background:#fde4ed;color:var(--pink-dark)}
+.activities{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:17px 0}
+.activity{padding:15px 8px;border-radius:16px;border:1px solid #f0d7df;background:#fff;color:var(--ink);font-size:13px}
+.activity span{display:block;font-size:27px;margin-bottom:6px}
+.error{height:20px;color:#c5285c;font-size:12px;margin-top:9px}
+.summary{text-align:left;background:#fff5f8;border:1px solid #f3dbe4;border-radius:16px;padding:15px;margin:17px 0;line-height:1.9;font-size:14px}
+.summary b{display:inline-block;min-width:84px}
+.share{margin-top:10px;background:#fff;color:var(--pink-dark);border:1px solid #efc8d7;box-shadow:none}
+.note{font-family:Georgia,serif;font-style:italic;color:var(--pink);font-size:18px;margin:14px 0}
+.floating{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.piece{position:absolute;top:-25px;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(500deg);opacity:.2}}
+.small{font-size:12px;color:#a17e8b}
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="card">
+<section class="screen active" id="start">
+  <div class="eyebrow">A little question for</div>
+  <h1>Sophie</h1>
+  <span class="heart">💗</span>
+  <h2>Will you go on a date with me?</h2>
+  <p>I planned the asking part, but you get to choose the date, time, and what we do.</p>
+  <button class="primary" onclick="go('date')">Yes, obviously 💕</button>
+</section>
+
+<section class="screen" id="date">
+  <div class="eyebrow">Step one</div>
+  <h2>When are you free?</h2>
+  <p>Choose any day that works for you.</p>
+  <div class="calendar-head">
+    <button class="arrow" onclick="moveMonth(-1)">‹</button>
+    <div class="month" id="monthTitle"></div>
+    <button class="arrow" onclick="moveMonth(1)">›</button>
+  </div>
+  <div class="week"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+  <div class="days" id="days"></div>
+  <div class="error" id="dateError"></div>
+  <button class="primary" onclick="nextDate()">Pick a time →</button>
+  <button class="secondary" onclick="go('start')">Back</button>
+</section>
+
+<section class="screen" id="time">
+  <div class="eyebrow">Step two</div>
+  <h2>What time works?</h2>
+  <p>Pick whichever time is best for you.</p>
+  <div class="times" id="times"></div>
+  <div class="error" id="timeError"></div>
+  <button class="primary" onclick="nextTime()">Choose the activity →</button>
+  <button class="secondary" onclick="go('date')">Back</button>
+</section>
+
+<section class="screen" id="activity">
+  <div class="eyebrow">Step three</div>
+  <h2>What should we do?</h2>
+  <p>You choose the activity. I’ll take care of the rest.</p>
+  <div class="activities" id="activities"></div>
+  <div class="error" id="activityError"></div>
+  <button class="primary" onclick="finish()">Lock it in 💗</button>
+  <button class="secondary" onclick="go('time')">Back</button>
+</section>
+
+<section class="screen" id="done">
+  <div class="eyebrow">It’s a date</div>
+  <h1>YAY!! 💕</h1>
+  <div class="summary" id="summary"></div>
+  <div class="note">I can’t wait to see you, Sophie.</div>
+  <button class="primary" onclick="shareChoices()">Send my choices 💌</button>
+  <button class="primary share" onclick="copyChoices()">Copy choices</button>
+  <p class="small" id="copyStatus">You can also screenshot this page.</p>
+</section>
+</div>
+</div>
+<div class="floating" id="floating"></div>
+
+<script>
+const state={date:null,time:null,activity:null};
+const today=new Date(); today.setHours(0,0,0,0);
+let shown=new Date(today.getFullYear(),today.getMonth(),1);
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderCalendar(){
+  document.getElementById('monthTitle').textContent=shown.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const box=document.getElementById('days'); box.innerHTML='';
+  const y=shown.getFullYear(),m=shown.getMonth();
+  const first=new Date(y,m,1).getDay(), count=new Date(y,m+1,0).getDate();
+  for(let i=0;i<first;i++){let b=document.createElement('button');b.className='day';b.disabled=true;box.appendChild(b)}
+  for(let d=1;d<=count;d++){
+    const dt=new Date(y,m,d); dt.setHours(0,0,0,0);
+    const b=document.createElement('button');b.className='day';b.textContent=d;
+    if(dt<today){b.classList.add('past');b.disabled=true}
+    if(state.date&&dt.toDateString()===state.date.toDateString())b.classList.add('selected');
+    b.onclick=()=>{state.date=dt;document.getElementById('dateError').textContent='';renderCalendar()};
+    box.appendChild(b);
+  }
+}
+function moveMonth(n){
+  const next=new Date(shown.getFullYear(),shown.getMonth()+n,1);
+  const min=new Date(today.getFullYear(),today.getMonth(),1);
+  shown=next<min?min:next;renderCalendar();
+}
+function nextDate(){
+  if(!state.date){document.getElementById('dateError').textContent='Pick a date first 💗';return}
+  go('time')
+}
+const timeOptions=['11:00 AM','12:30 PM','2:00 PM','4:00 PM','6:00 PM','7:30 PM','8:30 PM','9:30 PM','Surprise me'];
+document.getElementById('times').innerHTML=timeOptions.map(t=>`<button class="choice" onclick="pickTime(this,'${t}')">${t}</button>`).join('');
+function pickTime(el,t){state.time=t;document.querySelectorAll('#times .choice').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');document.getElementById('timeError').textContent=''}
+function nextTime(){if(!state.time){document.getElementById('timeError').textContent='Pick a time first 💗';return}go('activity')}
+const acts=[['🍝','Dinner'],['🎬','Movie'],['🎳','Bowling'],['🧺','Picnic'],['☕','Coffee date'],['🍦','Ice cream'],['🛍️','Shopping'],['✨','Surprise me']];
+document.getElementById('activities').innerHTML=acts.map(a=>`<button class="activity" onclick="pickActivity(this,'${a[1]}')"><span>${a[0]}</span>${a[1]}</button>`).join('');
+function pickActivity(el,a){state.activity=a;document.querySelectorAll('.activity').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');document.getElementById('activityError').textContent=''}
+function selectionText(){
+  const date=state.date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  return `My date choices 💕\nDate: ${date}\nTime: ${state.time}\nActivity: ${state.activity}`;
+}
+function finish(){
+  if(!state.activity){document.getElementById('activityError').textContent='Choose an activity first 💗';return}
+  const date=state.date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  document.getElementById('summary').innerHTML=`<div><b>📅 Date</b> ${date}</div><div><b>🕒 Time</b> ${state.time}</div><div><b>💞 Plan</b> ${state.activity}</div>`;
+  go('done');celebrate()
+}
+async function shareChoices(){
+  const text=selectionText();
+  if(navigator.share){try{await navigator.share({title:'Our date 💕',text});return}catch(e){}}
+  await copyChoices();
+}
+async function copyChoices(){
+  const status=document.getElementById('copyStatus');
+  try{await navigator.clipboard.writeText(selectionText());status.textContent='Copied! Paste it into Messages 💗'}
+  catch(e){status.textContent='Take a screenshot and send it in Messages 💗'}
+}
+function celebrate(){
+  const c=document.getElementById('floating');c.innerHTML='';
+  const icons=['💗','💕','✨','🌸'];
+  for(let i=0;i<36;i++){
+    const p=document.createElement('div');p.className='piece';p.textContent=icons[Math.floor(Math.random()*icons.length)];
+    p.style.left=Math.random()*100+'vw';p.style.animationDelay=Math.random()*1.2+'s';p.style.fontSize=(13+Math.random()*15)+'px';c.appendChild(p)
+  }
+  setTimeout(()=>c.innerHTML='',4300)
+}
+renderCalendar();
+</script>
+</body>
+</html>
